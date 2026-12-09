@@ -1,11 +1,11 @@
 ![Banner](docs/banner-winter.jpg)
 
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-Deployed-FF3E00?style=for-the-badge&logo=cloudflare)](https://workers.cloudflare.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![grammY](https://img.shields.io/badge/grammY-1.46-4E9E4E?style=for-the-badge)](https://grammy.dev/)
-[![vitest](https://img.shields.io/badge/vitest-Testing-6464F5?style=for-the-badge&logo=vitest)](https://vitest.dev/)
-[![License: greek-ai-chatbot Community](https://img.shields.io/badge/License-greek--ai--chatbot%20Community-blue?style=for-the-badge)](LICENSE)
-[![Telegram Bot](https://img.shields.io/badge/Telegram-@GreekAI__chatbot-0088CC?style=for-the-badge&logo=telegram)](https://t.me/GreekAI_chatbot)
+[![Cloudflare Workers](https://img.shields.io/badge/Workers-Deployed-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![grammY](https://img.shields.io/badge/grammY-1.46-4E9E4E)](https://grammy.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-ready-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
+[![License](https://img.shields.io/badge/License-Community-blue)](LICENSE)
+[![Telegram Bot](https://img.shields.io/badge/Telegram-@GreekAI__chatbot-26A5E4?logo=telegram&logoColor=white)](https://t.me/GreekAI_chatbot)
 
 # Greek & Russian Language Practice Bot
 
