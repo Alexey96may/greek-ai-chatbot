@@ -1,3 +1,12 @@
+![Banner](docs/banner-winter.jpg)
+
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-Deployed-FF3E00?style=for-the-badge&logo=cloudflare)](https://workers.cloudflare.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![grammY](https://img.shields.io/badge/grammY-1.46-4E9E4E?style=for-the-badge)](https://grammy.dev/)
+[![vitest](https://img.shields.io/badge/vitest-Testing-6464F5?style=for-the-badge&logo=vitest)](https://vitest.dev/)
+[![License: greek-ai-chatbot Community](https://img.shields.io/badge/License-greek--ai--chatbot%20Community-blue?style=for-the-badge)](LICENSE)
+[![Telegram Bot](https://img.shields.io/badge/Telegram-@GreekAI__chatbot-0088CC?style=for-the-badge&logo=telegram)](https://t.me/GreekAI_chatbot)
+
 # Greek & Russian Language Practice Bot
 
 A Telegram bot for a multilingual community practicing Greek and Russian. The bot acts as a friendly conversation partner — it doesn't correct mistakes directly, but replies with a natural phrasing that uses the correct form. It also generates a daily topic and word of the day.
@@ -194,3 +203,15 @@ Each error type has a **5-minute cooldown** to prevent spam. Transient errors (`
 
 - **Bot:** [@GreekAI_chatbot](https://t.me/GreekAI_chatbot)
 - **Group:** [https://t.me/elenikaglossa](https://t.me/elenikaglossa)
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for how to set up the project locally, coding guidelines, and how to submit pull requests.
+
+## Roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for the current and planned development milestones.
+
+## License
+
+This project is licensed under the **greek-ai-chatbot Community License** (MIT-based). See [LICENSE](./LICENSE) for details.
