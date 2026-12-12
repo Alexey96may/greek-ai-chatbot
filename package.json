@@ -1,8 +1,9 @@
 {
-    "name": "tg_greek_openai_bot",
-    "version": "1.0.0",
-    "description": "",
-    "main": "index.js",
+    "name": "greek-ai-chatbot",
+    "version": "0.0.1",
+    "description": "Telegram bot on Cloudflare Workers using OpenAI for Modern Greek/Russian practice",
+    "main": "src/index.ts",
+    "private": true,
     "scripts": {
         "dev": "wrangler dev",
         "deploy": "wrangler deploy",
