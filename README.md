@@ -1,10 +1,11 @@
 ![Banner](docs/banner-winter.jpg)
 
 [![Cloudflare Workers](https://img.shields.io/badge/Workers-Deployed-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-24.x-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![grammY](https://img.shields.io/badge/grammY-1.46-4E9E4E)](https://grammy.dev/)
 [![Vitest](https://img.shields.io/badge/Vitest-ready-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
-[![License](https://img.shields.io/badge/License-Community-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 [![Telegram Bot](https://img.shields.io/badge/Telegram-@GreekAI__chatbot-26A5E4?logo=telegram&logoColor=white)](https://t.me/GreekAI_chatbot)
 
 # Greek & Russian Language Practice Bot
