@@ -1,0 +1,53 @@
+name: 💡 Feature request
+type: "Feature"
+description: Suggest a new feature or improvement (ideally with an imperative title starting with a capital letter, e.g., "Add dark mode toggle")
+body:
+    - type: checkboxes
+      id: checks
+      attributes:
+          label: Pre-submission checks
+          options:
+              - label: I searched existing issues to avoid duplicates
+                required: true
+
+    - type: textarea
+      id: problem
+      attributes:
+          label: Problem / use case
+          description: What problem this solves and why it matters.
+          placeholder: Currently missing the ability to...
+      validations:
+          required: true
+
+    - type: textarea
+      id: solution
+      attributes:
+          label: Proposed solution
+          placeholder: Describe how it should work...
+      validations:
+          required: true
+
+    - type: textarea
+      id: alternatives
+      attributes:
+          label: Alternatives considered
+          description: Other approaches or workarounds you considered.
+          placeholder: Other ways to solve this or current workarounds...
+      validations:
+          required: false
+
+    - type: textarea
+      id: acceptance
+      attributes:
+      label: Acceptance criteria
+      description: What must be true for this feature to be considered done.
+      placeholder: |
+          - ...
+          - ...
+      validations:
+      required: false
+
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for suggesting a feature! If you'd like to help implement it (in whole or in part), feel free to mention it in a comment.

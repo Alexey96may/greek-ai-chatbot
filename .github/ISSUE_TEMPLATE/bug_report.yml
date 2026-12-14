@@ -1,0 +1,72 @@
+name: 🚨 Bug report
+type: "Bug"
+description: Report a bug (ideally with an imperative title starting with a capital letter, e.g., "Fix login redirect")
+body:
+    - type: checkboxes
+      id: checks
+      attributes:
+          label: Pre-submission checks
+          options:
+              - label: I searched existing issues to avoid duplicates
+                required: true
+
+    - type: textarea
+      id: description
+      attributes:
+          label: Description
+          description: Short summary of what went wrong and where.
+          placeholder: What happened?
+      validations:
+          required: true
+
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to reproduce
+          placeholder: |
+              1. Open ...
+              2. Run ...
+              3. See ...
+      validations:
+          required: false
+
+    - type: textarea
+      id: expected
+      attributes:
+          label: Expected behavior
+          placeholder: What should happen instead.
+      validations:
+          required: true
+
+    - type: textarea
+      id: actual
+      attributes:
+          label: Actual behavior
+          placeholder: What actually happens.
+      validations:
+          required: true
+
+    - type: textarea
+      id: logs
+      attributes:
+          label: Logs / Error output
+          description: Relevant error messages, logs, or stack traces.
+          render: text
+      validations:
+          required: false
+
+    - type: textarea
+      id: environment
+      attributes:
+          label: Environment
+          description: OS, shell/device, runtime/app version, or relevant config.
+          placeholder: |
+              - OS / Device: ...
+              - Version: ...
+      validations:
+          required: false
+
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for reporting the issue! If you plan to submit a fix(in whole or in part), feel free to mention it in a comment.
