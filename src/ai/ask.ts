@@ -3,7 +3,13 @@ import OpenAI from "openai";
 import type { Env } from "../types";
 import { COMPANION_SYSTEM_PROMPT } from "../prompts/index";
 import type { HistoryMessage } from "../helpers/history";
-import { notifyOwner } from "../helpers/notify";
+import { notifyOwner, notifyOwnerPrompt } from "../helpers/notify";
+
+export interface PromptDebugMeta {
+    chatId?: number;
+    userId?: number;
+    username?: string;
+}
 
 export async function askAI(
     env: Env,
@@ -15,6 +21,7 @@ export async function askAI(
     history?: HistoryMessage[],
     bot?: Bot,
     prompt?: string,
+    debugMeta?: PromptDebugMeta,
 ): Promise<string> {
     const providers: Array<{ name: string; client: OpenAI; model: string }> =
         [];
@@ -50,6 +57,32 @@ export async function askAI(
         ? `${originalSystemPrompt}\n\n[Сейчас пишет: ${userName}. Отвечай именно ему/ей, учитывая историю ниже. В истории могут быть сообщения других участников — не путай их с текущим.]`
         : originalSystemPrompt;
 
+    const parts: string[] = [];
+    if (topic) parts.push(`[Тема дня в чате: ${topic}]`);
+    if (word) parts.push(`[Слово дня: ${word}]`);
+    if (context) parts.push(`[Предыдущее сообщение]: "${context}"`);
+    parts.push(`[Сообщение]: ${text}`);
+    const userMessageContent = parts.join("\n");
+
+    const fullPromptDebug = [
+        `[SYSTEM]\n${systemPrompt}`,
+        history && history.length > 0
+            ? `[HISTORY]\n${history
+                  .map(
+                      (m) =>
+                          `${m.role}${m.name ? ` (${m.name})` : ""}: ${m.text}`,
+                  )
+                  .join("\n")}`
+            : null,
+        `[USER]\n${userMessageContent}`,
+    ]
+        .filter(Boolean)
+        .join("\n\n");
+
+    if (bot) {
+        await notifyOwnerPrompt(bot, env, fullPromptDebug, debugMeta);
+    }
+
     for (const p of providers) {
         try {
             const messages: Array<{
@@ -68,12 +101,7 @@ export async function askAI(
                 }
             }
 
-            const parts: string[] = [];
-            if (topic) parts.push(`[Тема дня в чате: ${topic}]`);
-            if (word) parts.push(`[Слово дня: ${word}]`);
-            if (context) parts.push(`[Предыдущее сообщение]: "${context}"`);
-            parts.push(`[Сообщение]: ${text}`);
-            messages.push({ role: "user", content: parts.join("\n") });
+            messages.push({ role: "user", content: userMessageContent });
 
             const res = await p.client.chat.completions.create({
                 model: p.model,

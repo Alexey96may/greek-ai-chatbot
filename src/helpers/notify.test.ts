@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot } from "grammy";
 import type { Env } from "../types";
-import { clearNotifyCache, notifyOwner } from "./notify";
+import type { BotState } from "../state";
+import { loadState } from "../state";
+import { clearNotifyCache, notifyOwner, notifyOwnerPrompt } from "./notify";
+
+vi.mock("../state", () => ({
+    loadState: vi.fn(),
+}));
 
 function fakeBot() {
     return {
@@ -20,15 +26,34 @@ function env(overrides: Partial<Env> = {}): Env {
     } as Env;
 }
 
+function mockState(overrides: Partial<BotState> = {}): BotState {
+    return {
+        lastTopicDate: null,
+        currentTopic: null,
+        currentWord: null,
+        wordRevealed: false,
+        recentTopics: [],
+        recentWords: [],
+        pollEnabled: true,
+        promptDebugEnabled: true,
+        currentPoll: null,
+        ...overrides,
+    };
+}
+
 beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
     clearNotifyCache();
+    vi.mocked(loadState).mockResolvedValue(
+        mockState({ promptDebugEnabled: true }),
+    );
 });
 
 afterEach(() => {
     vi.useRealTimers();
     clearNotifyCache();
+    vi.clearAllMocks();
 });
 
 describe("notifyOwner", () => {
@@ -105,5 +130,85 @@ describe("notifyOwner", () => {
         await notifyOwner(bot, env(), "k", "second");
         // Second call suppressed by cooldown, not sent
         expect(bot.api.sendMessage).toHaveBeenCalledOnce();
+    });
+});
+
+describe("notifyOwnerPrompt", () => {
+    it("does nothing when OWNER_ID is empty or invalid", async () => {
+        const bot = fakeBot();
+        await notifyOwnerPrompt(bot, env({ OWNER_ID: "" }), "hello");
+        await notifyOwnerPrompt(
+            bot,
+            env({ OWNER_ID: "not-a-number" }),
+            "hello",
+        );
+        expect(bot.api.sendMessage).not.toHaveBeenCalled();
+        expect(loadState).not.toHaveBeenCalled();
+    });
+
+    it("does nothing when promptText is empty or whitespace", async () => {
+        const bot = fakeBot();
+        await notifyOwnerPrompt(bot, env(), "   \n\t  ");
+        expect(bot.api.sendMessage).not.toHaveBeenCalled();
+    });
+
+    it("does nothing when promptDebugEnabled is false", async () => {
+        vi.mocked(loadState).mockResolvedValue(
+            mockState({ promptDebugEnabled: false }),
+        );
+        const bot = fakeBot();
+        await notifyOwnerPrompt(bot, env(), "prompt body");
+        expect(bot.api.sendMessage).not.toHaveBeenCalled();
+    });
+
+    it("sends prompt and metadata to OWNER_ID when enabled", async () => {
+        const bot = fakeBot();
+        await notifyOwnerPrompt(bot, env(), "System: be helpful", {
+            chatId: -100999,
+            userId: 42,
+            username: "alex_dev",
+        });
+
+        expect(bot.api.sendMessage).toHaveBeenCalledOnce();
+        const [targetId, text, extra] = bot.api.sendMessage.mock.calls[0];
+        expect(targetId).toBe(123456789);
+        expect(text).toContain("Prompt debug");
+        expect(text).toContain("-100999");
+        expect(text).toContain("42");
+        expect(text).toContain("@alex\\_dev");
+        expect(text).toContain("System: be helpful");
+        expect(extra).toEqual({ parse_mode: "Markdown" });
+    });
+
+    it("replaces triple backticks so markdown code block is not broken", async () => {
+        const bot = fakeBot();
+        await notifyOwnerPrompt(bot, env(), "before ```code``` after");
+        const [, text] = bot.api.sendMessage.mock.calls[0];
+        expect(text).not.toContain("```code```");
+        expect(text).toContain("'''code'''");
+    });
+
+    it("truncates long prompts and appends truncation marker", async () => {
+        const bot = fakeBot();
+        const longPrompt = "a".repeat(6000);
+        await notifyOwnerPrompt(bot, env(), longPrompt);
+        const [, text] = bot.api.sendMessage.mock.calls[0];
+        expect(text.length).toBeLessThanOrEqual(4096);
+        expect(text).toContain("… [truncated]");
+    });
+
+    it("does not apply cooldown between consecutive prompt messages", async () => {
+        const bot = fakeBot();
+        await notifyOwnerPrompt(bot, env(), "first prompt");
+        await notifyOwnerPrompt(bot, env(), "second prompt");
+        expect(bot.api.sendMessage).toHaveBeenCalledTimes(2);
+    });
+
+    it("swallows sendMessage errors", async () => {
+        const bot = fakeBot();
+        bot.api.sendMessage.mockRejectedValueOnce(new Error("telegram error"));
+        await expect(
+            notifyOwnerPrompt(bot, env(), "prompt text"),
+        ).resolves.toBeUndefined();
     });
 });
