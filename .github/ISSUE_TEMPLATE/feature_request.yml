@@ -45,7 +45,7 @@ body:
               - ...
               - ...
       validations:
-      required: false
+          required: false
 
     - type: markdown
       attributes:
