@@ -181,4 +181,36 @@ export function setupCommands(bot: Bot, env: Env) {
                 `/poll now — создать опрос сейчас`,
         );
     });
+
+    bot.command("poll", async (ctx) => {
+        if (!isAllowedContext(ctx, env)) return;
+        if (ctx.from?.id !== Number(env.OWNER_ID)) return;
+
+        const arg = ctx.match?.trim().toLowerCase();
+
+        if (arg === "on") {
+            const state = await loadState(env);
+            state.promptDebugEnabled = true;
+            await saveState(env, state);
+
+            return replyCommand(ctx, "✅ Отправка промптов включена.");
+        }
+
+        if (arg === "off") {
+            const state = await loadState(env);
+            state.promptDebugEnabled = false;
+            await saveState(env, state);
+
+            return replyCommand(ctx, "⏸️ Отправка промптов выключена.");
+        }
+
+        const state = await loadState(env);
+
+        return replyCommand(
+            ctx,
+            `🐛 Отправка промптов: ${state.promptDebugEnabled ? "включена" : "выключена"}\n\n` +
+                `/prompt on — включить\n` +
+                `/prompt off — выключить`,
+        );
+    });
 }

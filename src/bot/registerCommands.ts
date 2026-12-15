@@ -7,7 +7,7 @@ export async function registerCommands(env: Env): Promise<void> {
     await bot.init();
 
     try {
-        // Команды для основного чата
+        // Main chat room commands
         await bot.api.setMyCommands(
             [
                 {
@@ -35,12 +35,16 @@ export async function registerCommands(env: Env): Promise<void> {
             },
         );
 
-        // Команды только для владельца
+        // Owner`s commands
         await bot.api.setMyCommands(
             [
                 {
                     command: "poll",
                     description: "Управление голосованием",
+                },
+                {
+                    command: "prompt",
+                    description: "Debug промптов",
                 },
             ],
             {
