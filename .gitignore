@@ -3,6 +3,7 @@ deploy/
 dist/
 .env
 todo*
+.wrangler/
 
 .env
 .dev.vars

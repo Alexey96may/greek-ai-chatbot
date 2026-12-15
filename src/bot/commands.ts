@@ -1,6 +1,6 @@
 import type { Bot, Context } from "grammy";
 import type { Env } from "../types";
-import { isAllowedContext } from "../helpers/context";
+import { isAllowedContext, isOwnerPrivate } from "../helpers/context";
 import { loadState, saveState } from "../state";
 import { createEveningPoll } from "../poll";
 
@@ -131,12 +131,7 @@ export function setupCommands(bot: Bot, env: Env) {
 
     bot.command("poll", async (ctx) => {
         if (!isAllowedContext(ctx, env)) return;
-
-        const isOwner = ctx.from?.id === Number(env.OWNER_ID);
-
-        if (!isOwner) {
-            return;
-        }
+        if (ctx.from?.id !== Number(env.OWNER_ID)) return;
 
         const arg = ctx.match?.trim().toLowerCase();
 

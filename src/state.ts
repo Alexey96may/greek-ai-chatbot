@@ -14,6 +14,7 @@ export interface BotState {
     recentTopics: string[];
     recentWords: string[];
     pollEnabled: boolean;
+    promptDebugEnabled: boolean;
     currentPoll: {
         messageId: number;
         options: string[];
@@ -25,6 +26,7 @@ const DEFAULT_STATE: BotState = {
     currentTopic: null,
     currentWord: null,
     wordRevealed: false,
+    promptDebugEnabled: false,
     recentTopics: [],
     recentWords: [],
     pollEnabled: true,
@@ -44,6 +46,8 @@ export async function loadState(env: Env): Promise<BotState> {
     }
 }
 
+// todo/test: bot_state is stored as a single KV blob, so concurrent writes (e.g., cron/poll vs. /prompt)
+// can overwrite unrelated fields. Acceptable for a manual debug toggle; default is false.
 export async function saveState(env: Env, state: BotState): Promise<void> {
     try {
         await env.GREEK_KV.put(KV_KEY, JSON.stringify(state));
