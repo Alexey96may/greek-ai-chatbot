@@ -1,6 +1,6 @@
 import type { Bot, Context } from "grammy";
 import type { Env } from "../types";
-import { isAllowedContext, isOwnerPrivate } from "../helpers/context";
+import { isAllowedContext } from "../helpers/context";
 import { loadState, saveState } from "../state";
 import { createEveningPoll } from "../poll";
 
@@ -145,7 +145,7 @@ export function setupCommands(bot: Bot, env: Env) {
 
     if (arg === "now") {
       try {
-        await createEveningPoll(bot, env);
+        await createEveningPoll(bot, env, true);
         return replyCommand(ctx, "✅ Проверка создания опроса завершена.");
       } catch (error) {
         console.error("[poll] Ручной запуск не удался:", error);
