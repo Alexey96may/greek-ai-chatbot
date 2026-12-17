@@ -1,9 +1,4 @@
-# Roadmap
-
-Development plans for the Greek and Russian language learning bot.
-
 Core features already working:
-
 - Daily topic and word of the day (via Cron Trigger)
 - Topic voting for tomorrow (evening poll)
 - AI conversation (Greek / Russian) without direct mistake correction
@@ -15,12 +10,12 @@ Core features already working:
 - State storage in Cloudflare Workers KV
 - Owner error notifications (with 5-minute cooldown)
 
-## Version 1.0.0
+## Version 0.1.0 (in progress)
 
-- **Persistent memory** — save message history to KV, not only to memory (currently lost after isolate restart)
-- **Moderation commands** — `/mute`, `/unmute`, `/stats` for the group
-- **Improved tests** — cover key message processing scenarios
-- **CI/CD** — add GitHub Actions for automatic checks on PR
+- **Migration to Cloudflare D1** — move conversation history and per-user language profiles from ephemeral in-memory `Map` (and avoid `GREEK_KV` write limits) to indexed SQLite tables in D1 (`messages`, `user_profiles`)
+- **Personalized AI context** — load recent chat history from D1 and inject each user's target language, known languages, and proficiency level into AI prompts
+- **Owner `/debug` telemetry** — expand `/prompt` into `/debug` (`on`/`off`) to send full prompts, AI token usage, and per-request KV/D1 read/write counts in a single `.md` report (without persisting debug logs)
+- **Modular prompt architecture** — extract and deduplicate shared base prompt sections across standard AI and vision flows
 
 ## Long-term ideas
 
@@ -29,3 +24,4 @@ Core features already working:
 - Achievement and points system for active communication
 - Support for multiple groups at the same time
 - Calendar integration for lesson reminders
+
