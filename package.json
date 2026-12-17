@@ -1,6 +1,6 @@
 {
     "name": "greek-ai-chatbot",
-    "version": "1.1.0",
+    "version": "0.0.1",
     "description": "Telegram bot on Cloudflare Workers using OpenAI for Modern Greek/Russian practice",
     "main": "src/index.ts",
     "private": true,
