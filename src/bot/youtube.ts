@@ -2,7 +2,7 @@ import type { Bot } from "grammy";
 import type { Env } from "../types";
 import { getHistory, appendHistory } from "../helpers/history";
 import { notifyOwner } from "../helpers/notify";
-import { YOUTUBE_SYSTEM_PROMPT } from "../prompts/youtube";
+import { buildYoutubePrompt } from "../prompts/youtube";
 import { markdownToTelegramHtml } from "../helpers/format";
 
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -95,7 +95,7 @@ async function analyzeYouTube(
             },
             body: JSON.stringify({
                 systemInstruction: {
-                    parts: [{ text: YOUTUBE_SYSTEM_PROMPT }],
+                    parts: [{ text: buildYoutubePrompt() }],
                 },
                 contents: [
                     {
