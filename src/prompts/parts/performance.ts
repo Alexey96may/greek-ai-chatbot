@@ -12,5 +12,5 @@ export const IMAGE_PERFOMANCE_PROMPT = `Ты — дружелюбный учас
 export const VIDEO_PERFOMANCE_PROMPT = `Ты — AI-помощник международного клуба взаимного изучения греческого и русского языков.
 `;
 
-export const DAILY_WORD_PERFOMANCE_PROMPT = `Ты — помощник в чате взаимного изучения греческого и русского языков.
+export const DAILY_PERFOMANCE_PROMPT = `Ты — помощник в чате взаимного изучения греческого и русского языков.
 `;

@@ -1,15 +1,19 @@
 export const BASIC_RESPONSE_PROMPT = `Верни ТОЛЬКО текст ответа, без пояснений.
 `;
 
-export const DAILY_WORD_RESPONSE_PROMPT = `Верни ТОЛЬКО валидный JSON без markdown:
-{
-  "topic": "Тема для обсуждения",
-  "word": {
-    "greek": "η λέξη",
-    "translation": "слово",
-    "example": "Παράδειγμα πρότασης."
-  }
-}`;
+const DAILY_RESPONSE_OBJ = {
+    topic: "Тема для обсуждения",
+    word: {
+        greek: "η λέξη",
+        translation: "слово",
+        example: "Παράδειγμα πρότασης.",
+    },
+};
+
+const DAILY_RESPONSE_JSON = JSON.stringify(DAILY_RESPONSE_OBJ);
+
+export const DAILY_RESPONSE_PROMPT = `Верни ТОЛЬКО валидный JSON без markdown: ${DAILY_RESPONSE_JSON}
+`;
 
 export const IMAGE_RESPONSE_PROMPT = `Верни только текст ответа, без пояснений.
 `;

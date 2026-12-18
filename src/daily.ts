@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import type { BotState, DailyWord } from "./state";
 import { saveState, todayString } from "./state";
 import type { Env } from "./types";
-import { BASE_DAILY_PROMPT } from "./prompts/daily";
+import { buildDailyPrompt } from "./prompts/daily";
 import { buildPollPrompt } from "./prompts/poll";
 import {
     dedupeExact,
@@ -15,24 +15,6 @@ import {
     stripMarkdownCodeFence,
 } from "./helpers/ai-json";
 
-function buildPrompt(state: BotState): string {
-    const parts = [BASE_DAILY_PROMPT];
-
-    if (state.recentTopics.length > 0) {
-        parts.push(
-            `\n\nНЕ повторяй эти недавние темы:\n${state.recentTopics.map((t) => `- ${t}`).join("\n")}`,
-        );
-    }
-
-    if (state.recentWords.length > 0) {
-        parts.push(
-            `\n\nНЕ повторяй эти недавние слова:\n${state.recentWords.map((w) => `- ${w}`).join("\n")}`,
-        );
-    }
-
-    return parts.join("");
-}
-
 export async function generateDailyTopic(
     ai: OpenAI,
     model: string,
@@ -43,7 +25,15 @@ export async function generateDailyTopic(
 
     const response = await ai.chat.completions.create({
         model,
-        messages: [{ role: "user", content: buildPrompt(state) }],
+        messages: [
+            {
+                role: "user",
+                content: buildDailyPrompt(
+                    state.recentTopics,
+                    state.recentWords,
+                ),
+            },
+        ],
         max_tokens: 300,
         temperature: 0.8,
     });
