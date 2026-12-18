@@ -21,7 +21,6 @@ export const IMAGE_TASK_PROMPT = `ТВОЯ ЗАДАЧА:
 export function getPollTaskPrompt(
     pollTopicCount: number,
     pollFocusCategory: string,
-    recentTopicList: string,
 ): string {
     return `Придумай ровно ${pollTopicCount} разных тем для обсуждения на завтра в чате изучения греческого и русского.
 
@@ -40,8 +39,6 @@ export function getPollTaskPrompt(
     - Не повторяй темы из списка ниже и не генерируй близкие по смыслу.
     
     Плохие примеры (не надо): темы только про еду, только про погоду, только про работу, общие вопросы вроде "Что ты любишь делать?".
-
-    ${recentTopicList}
     `;
 }
 

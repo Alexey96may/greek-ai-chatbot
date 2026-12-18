@@ -7,10 +7,9 @@ export function buildPollPrompt(
     recentTopics: string[],
     focusCategory: string,
 ): string {
-    const recentListPrompt = getPollPretextPrompt(recentTopics);
-
     return (
-        getPollTaskPrompt(count, focusCategory, recentListPrompt) +
+        getPollTaskPrompt(count, focusCategory) +
+        getPollPretextPrompt(recentTopics) +
         getPollResponsePrompt(count)
     );
 }
