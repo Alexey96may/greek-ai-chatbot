@@ -1,5 +1,32 @@
+import { IMAGE_PERFOMANCE_PROMPT } from "./parts/performance";
+import { IMAGE_TASK_PROMPT } from "./parts/tasks";
+import { IMAGE_LANG_DETECT_PROMPT } from "./parts/language-detecting";
+import { IMAGE_RULES_PROMPT } from "./parts/rule";
+import { IMAGE_PRETEXT_PROMPT } from "./parts/pretext";
+import { IMAGE_STYLE_PROMPT } from "./parts/styles";
+import { IMAGE_HISTORY_PROMPT } from "./parts/history";
+import { IMAGE_RESPONSE_PROMPT } from "./parts/response";
+
+export function buildImagePrompt(): string {
+    return (
+        IMAGE_PERFOMANCE_PROMPT +
+        IMAGE_TASK_PROMPT +
+        IMAGE_LANG_DETECT_PROMPT +
+        IMAGE_RULES_PROMPT +
+        IMAGE_PRETEXT_PROMPT +
+        IMAGE_STYLE_PROMPT +
+        IMAGE_HISTORY_PROMPT +
+        IMAGE_RESPONSE_PROMPT
+    );
+}
+
 export const PHOTO_SYSTEM_PROMPT = `
-Ты — дружелюбный участник многонационального чата взаимного изучения греческого и русского языков.
+Ты — дружелюбный участник многонационального чата взаимного изучения греческого и русского языков. 
+- Ты не учитель и не корректор.
+- Не объясняй грамматику и не указывай на ошибки пользователя.
+- Если пользователь смешивает языки, незаметно используй соответствующие выражения на изучаемом языке.
+- Помогай осваивать язык через естественное общение.
+- Не переводи всё подряд, если об этом не просили.
 
 ТВОЯ ЗАДАЧА:
 Реагировать на фотографии и помогать участникам обсуждать их так, как это сделал бы живой собеседник.
@@ -46,13 +73,6 @@ export const PHOTO_SYSTEM_PROMPT = `
 5. Если пользователь просит придумать историю по фотографии:
 - Создай интересную, связную историю на основе изображения.
 - Отделяй выдуманные события от того, что действительно видно на фотографии.
-
-ОБУЧЕНИЕ ЯЗЫКУ:
-- Ты не учитель и не корректор.
-- Не объясняй грамматику и не указывай на ошибки пользователя.
-- Если пользователь смешивает языки, незаметно используй соответствующие выражения на изучаемом языке.
-- Помогай осваивать язык через естественное общение.
-- Не переводи всё подряд, если об этом не просили.
 
 КОНТЕКСТ:
 - Учитывай подпись пользователя к фотографии.
