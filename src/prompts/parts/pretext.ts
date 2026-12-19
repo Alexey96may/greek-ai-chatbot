@@ -55,27 +55,27 @@ export const VIDEO_PRETEXT_PROMPT = `ТОЧНОСТЬ И РАБОТА С ИСТ�
 `;
 
 export function getPollPretextPrompt(recentTopics: string[]): string {
-    return recentTopics.length > 0
-        ? `\n\nНЕ повторяй эти недавние темы:\n${recentTopics.map((t) => `- ${t}`).join("\n")}
+  return recentTopics.length > 0
+    ? `\n\nНЕ повторяй эти недавние темы:\n${recentTopics.map((t) => `- ${t}`).join("\n")}
         `
-        : "";
+    : "";
 }
 
 export function getDailyPretextPrompt(
-    recentTopics: string[],
-    recentDailyWords: string[],
+  recentTopics: string[],
+  recentDailyWords: string[]
 ): string {
-    const recentTopicsPrompt =
-        recentTopics.length > 0
-            ? `\n\nНЕ повторяй эти недавние темы:\n${recentTopics.map((t) => `- ${t}`).join("\n")}
+  const recentTopicsPrompt =
+    recentTopics.length > 0
+      ? `\n\nНЕ повторяй эти недавние темы:\n${recentTopics.map((t) => `- ${t}`).join("\n")}
         `
-            : "";
+      : "";
 
-    const recentDailyWordsPrompt =
-        recentDailyWords.length > 0
-            ? `\n\nНЕ повторяй эти недавние слова:\n${recentDailyWords.map((w) => `- ${w}`).join("\n")}
+  const recentDailyWordsPrompt =
+    recentDailyWords.length > 0
+      ? `\n\nНЕ повторяй эти недавние слова:\n${recentDailyWords.map((w) => `- ${w}`).join("\n")}
         `
-            : "";
+      : "";
 
-    return recentTopicsPrompt + recentDailyWordsPrompt;
+  return recentTopicsPrompt + recentDailyWordsPrompt;
 }
