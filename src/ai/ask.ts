@@ -1,7 +1,7 @@
 import type { Bot } from "grammy";
 import OpenAI from "openai";
 import type { Env } from "../types";
-import { COMPANION_SYSTEM_PROMPT } from "../prompts/index";
+import { buildMainPrompt } from "../prompts/index";
 import type { HistoryMessage } from "../helpers/history";
 import { notifyOwner, notifyOwnerPrompt } from "../helpers/notify";
 
@@ -51,7 +51,7 @@ export async function askAI(
 
     if (providers.length === 0) throw new Error("Нет AI-провайдеров");
 
-    const originalSystemPrompt = prompt ?? COMPANION_SYSTEM_PROMPT;
+    const originalSystemPrompt = prompt ?? buildMainPrompt();
 
     const systemPrompt = userName
         ? `${originalSystemPrompt}\n\n[Сейчас пишет: ${userName}. Отвечай именно ему/ей, учитывая историю ниже. В истории могут быть сообщения других участников — не путай их с текущим.]`

@@ -5,6 +5,7 @@ import { getHistory, appendHistory } from "../helpers/history";
 import { isReadableName } from "../helpers/names";
 import { markdownToTelegramHtml } from "../helpers/format";
 import { askAI } from "../ai/ask";
+import { buildStickerPrompt } from "../prompts/sticker";
 import { loadState } from "../state";
 
 async function handleSticker(ctx: Context, env: Env, bot: Bot) {
@@ -37,6 +38,8 @@ async function handleSticker(ctx: Context, env: Env, bot: Bot) {
             });
         }, 4000);
 
+        const stickerSystemPrompt = buildStickerPrompt();
+
         const answer = await askAI(
             env,
             stickerText,
@@ -46,6 +49,7 @@ async function handleSticker(ctx: Context, env: Env, bot: Bot) {
             state.currentWord?.greek,
             history,
             bot,
+            stickerSystemPrompt,
         );
 
         if (answer) {
