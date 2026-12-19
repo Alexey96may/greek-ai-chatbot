@@ -1,6 +1,7 @@
-import { getPollPretextPrompt } from "./parts/pretext";
+import { getPollPretextPrompt } from "./parts/pretexts";
 import { getPollTaskPrompt } from "./parts/tasks";
-import { getPollResponsePrompt } from "./parts/response";
+import { getPollRulesPrompt } from "./parts/rules";
+import { getPollResponsePrompt } from "./parts/responses";
 
 export function buildPollPrompt(
     count: number,
@@ -8,7 +9,8 @@ export function buildPollPrompt(
     focusCategory: string,
 ): string {
     return (
-        getPollTaskPrompt(count, focusCategory) +
+        getPollTaskPrompt(count) +
+        getPollRulesPrompt(focusCategory) +
         getPollPretextPrompt(recentTopics) +
         getPollResponsePrompt(count)
     );

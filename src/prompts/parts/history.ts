@@ -1,11 +1,12 @@
-export const BASIC_HISTORY_PROMPT = `ДОПОЛНИТЕЛЬНО!
+const BASE_HISTORY_PROMPT = `ДОПОЛНИТЕЛЬНО!
    В истории сообщений:
    - "Имя: текст" — это сообщение от пользователя с этим именем.
    - "→ Имя: текст" — это твой (ассистента) ответ этому пользователю.
 `;
 
-export const IMAGE_HISTORY_PROMPT = BASIC_HISTORY_PROMPT;
-
+export const MAIN_HISTORY_PROMPT = BASE_HISTORY_PROMPT;
+export const STICKER_HISTORY_PROMPT = BASE_HISTORY_PROMPT;
+export const IMAGE_HISTORY_PROMPT = BASE_HISTORY_PROMPT;
 export const VIDEO_HISTORY_PROMPT = `ИСТОРИЯ ПЕРЕПИСКИ:
     В предыдущих сообщениях могут находиться другие участники
     чата. Не смешивай их запросы с текущим пользователем.

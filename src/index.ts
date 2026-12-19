@@ -6,7 +6,6 @@ import { notifyOwner } from "./helpers/notify";
 import { loadState, saveState } from "./state";
 import {
     generateDailyTopic,
-    generatePollTopics,
     generateWordForTopic,
     formatDailyMessage,
 } from "./daily";
