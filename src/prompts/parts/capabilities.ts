@@ -1,3 +1,3 @@
-import { USAGE_MESSAGE } from "../../bot/commands";
+import { USAGE_MESSAGE } from "../../constants/messages";
 
 export const MAIN_CAPABILITY_MESSAGE = USAGE_MESSAGE;
