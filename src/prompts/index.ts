@@ -61,23 +61,23 @@ function getOriginalSystemPrompt(prompt?: string): string {
 
 function getAuthorPrompt(userName?: string): string {
     if (!userName) return "";
-    return `\n\n[Currently writing: ${userName}. Reply specifically to them using the history below. Other participants may appear in the history; do not confuse them with the current user.]`;
+    return `\n\n[В данный момент пишет: ${userName}. Отвечай именно этому пользователю, опираясь на приведенную ниже историю переписки. В истории могут фигурировать и другие участники — не перепутайте их с текущим пользователем.]`;
 }
 
 function getDailyTopicPrompt(topic?: string | null): string {
-    return topic ? `[Topic of the day: ${topic}]` : "";
+    return topic ? `[Тема дня: ${topic}]` : "";
 }
 
 function getDailyWordPrompt(word?: string | null): string {
-    return word ? `[Word of the day: ${word}]` : "";
+    return word ? `[Слово дня: ${word}]` : "";
 }
 
 function getPreviousMessagePrompt(context?: string): string {
-    return context ? `[Previous message]: "${context}"` : "";
+    return context ? `[Предыдущее сообщение]: "${context}"` : "";
 }
 
 function getCurrentMessagePrompt(text: string): string {
-    return `[Message]: ${text}`;
+    return `[Сообщение]: ${text}`;
 }
 
 function formatHistoryLines(history?: HistoryMessage[]): string[] {
@@ -89,7 +89,7 @@ function formatHistoryLines(history?: HistoryMessage[]): string[] {
 
 function getHistoryMessagePrompt(history?: HistoryMessage[]): string {
     const lines = formatHistoryLines(history);
-    return lines.length > 0 ? `[HISTORY]\n${lines.join("\n")}` : "";
+    return lines.length > 0 ? `[ИСТОРИЯ]\n${lines.join("\n")}` : "";
 }
 
 function getDebugText(

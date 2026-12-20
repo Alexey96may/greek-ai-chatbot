@@ -1,4 +1,4 @@
-const BASE_RESPONSE_PROMPT = `Верни ТОЛЬКО текст ответа, без пояснений.
+const BASE_RESPONSE_PROMPT = `Верни ТОЛЬКО текст ответа, без пояснений.\n
 `;
 
 const DAILY_RESPONSE_OBJ = {
@@ -23,13 +23,13 @@ export const STICKER_RESPONSE_PROMPT = BASE_RESPONSE_PROMPT;
 export const IMAGE_RESPONSE_PROMPT = BASE_RESPONSE_PROMPT;
 export const VIDEO_RESPONSE_PROMPT = BASE_RESPONSE_PROMPT;
 
-export const DAILY_RESPONSE_PROMPT = `Верни ТОЛЬКО валидный JSON без markdown: ${DAILY_RESPONSE_JSON}
+export const DAILY_RESPONSE_PROMPT = `Верни ТОЛЬКО валидный JSON без markdown: ${DAILY_RESPONSE_JSON}\n
 `;
 
 export function getPollResponsePrompt(stringCount: number) {
     return `Верни ТОЛЬКО валидный JSON-массив из ровно ${stringCount} строк.
     Не добавляй markdown, пояснения или текст до и после массива.
 
-    Пример: ${POLL_RESPONSE_JSON}
+    Пример: ${POLL_RESPONSE_JSON}\n
     `;
 }
