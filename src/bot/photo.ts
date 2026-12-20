@@ -7,9 +7,11 @@ import { isReadableName } from "../helpers/names";
 import { markdownToTelegramHtml } from "../helpers/format";
 import { arrayBufferToBase64 } from "../helpers/base64";
 import { buildImagePrompt } from "../prompts/image";
+import { fromVisionModelPromptBuilder } from "../prompts/vision";
 import { askAI } from "../ai/ask";
 import { askAIWithImage } from "../ai/vision";
 import { loadState } from "../state";
+import { calcTypingDelayMs } from "../helpers/delay";
 
 export function setupPhoto(bot: Bot, env: Env) {
     bot.on("message:photo", async (ctx) => {
@@ -22,10 +24,10 @@ export function setupPhoto(bot: Bot, env: Env) {
 
         let typingInterval: ReturnType<typeof setInterval> | undefined;
 
-        console.log(`[${chatId}] ФОТО ПОЛУЧЕНО, caption="${caption}"`);
+        console.log(`[${chatId}] PHOTO RECEIVED, caption="${caption}"`);
 
         try {
-            // Показываем «печатает…» и периодически обновляем статус.
+            // Display "typing…" and periodically update the status.
             await ctx.api.sendChatAction(chatId, "typing");
 
             typingInterval = setInterval(() => {
@@ -70,9 +72,7 @@ export function setupPhoto(bot: Bot, env: Env) {
             const rawName = ctx.message.from?.first_name;
             const userName = isReadableName(rawName) ? rawName : undefined;
 
-            const userText = caption
-                ? `[Подпись пользователя к фото]: "${caption}"\n[Описание фото от vision-модели]: "${description}"`
-                : `[Пользователь отправил фото. Описание фото от vision-модели: "${description}"]`;
+            const userText = fromVisionModelPromptBuilder(description, caption);
 
             const history = getHistory(chatId);
 
@@ -89,8 +89,8 @@ export function setupPhoto(bot: Bot, env: Env) {
             );
 
             if (answer) {
-                // Задержка зависит от длины ответа.
-                const delay = Math.min(3000, Math.max(500, answer.length * 20));
+                // The delay depends on the length of the response.
+                const delay = calcTypingDelayMs(answer.length);
 
                 await new Promise((resolve) => setTimeout(resolve, delay));
 
@@ -99,7 +99,7 @@ export function setupPhoto(bot: Bot, env: Env) {
                     chatId,
                     "assistant",
                     answer,
-                    `→ ${userName ?? "пользователю"}`,
+                    userName ? `→ ${userName}` : undefined,
                 );
 
                 await ctx.reply(markdownToTelegramHtml(answer), {

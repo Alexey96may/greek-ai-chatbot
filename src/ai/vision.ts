@@ -4,7 +4,7 @@ import type { Env, AIProvider } from "../types";
 import { VISION_RETRY_DELAY_MS } from "../constants/ai";
 import { notifyOwner } from "../helpers/notify";
 import { getErrorMessage, getErrorStatus } from "../helpers/errors";
-import { VISION_MODEL_PROMPT } from "../prompts/vision";
+import { TO_VISION_MODEL_PROMPT } from "../prompts/vision";
 import { createVisionProviders } from "../config/visionProviders";
 
 export async function askAIWithImage(
@@ -77,7 +77,7 @@ async function tryVisionAI(
                         content: [
                             {
                                 type: "text",
-                                text: VISION_MODEL_PROMPT,
+                                text: TO_VISION_MODEL_PROMPT,
                             },
                             {
                                 type: "image_url",

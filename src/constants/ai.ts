@@ -16,3 +16,7 @@ export const DEFAULT_CODES = {
     clientQueryErrors: [...DEFAULT_CLIENT_ERROR_CODES],
     serverQueryErrors: [...DEFAULT_SERVER_ERROR_CODES],
 };
+
+export const TYPING_DELAY_MIN_MS = 500;
+export const TYPING_DELAY_MAX_MS = 3000;
+export const TYPING_DELAY_PER_CHAR_MS = 20;
