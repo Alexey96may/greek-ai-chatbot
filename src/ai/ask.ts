@@ -1,134 +1,117 @@
 import type { Bot } from "grammy";
 import OpenAI from "openai";
-import type { Env, Role } from "../types";
-import { buildMainPrompt } from "../prompts/index";
+import type { AIProvider, Env } from "../types";
 import type { HistoryMessage } from "../helpers/history";
 import { notifyOwner, notifyOwnerPrompt } from "../helpers/notify";
-import {
-  GEMINI_MODEL,
-  GROQ_MODEL,
-  GEMINI_BASE_URL,
-  GROQ_BASE_URL,
-  MAX_AI_TOKENS,
-  AI_TEMPERATURE,
-  AI_ERROR_RESPONSE_CODES
-} from "../constants/ai";
+import { createChatProviders } from "../config/chatProviders";
+import { getErrorMessage, getErrorStatus } from "../helpers/errors";
+import { buildChatMessages } from "../prompts/index";
 
 export interface PromptDebugMeta {
-  chatId?: number;
-  userId?: number;
-  username?: string;
+    chatId?: number;
+    userId?: number;
+    username?: string;
+}
+
+function getFallbackCodes(provider: AIProvider): number[] {
+    const codes = provider.api.codes;
+    if (!codes) return [];
+
+    return [
+        ...(codes.rateLimits ?? []),
+        ...(codes.clientQueryErrors ?? []),
+        ...(codes.serverQueryErrors ?? []),
+    ];
 }
 
 export async function askAI(
-  env: Env,
-  text: string,
-  context?: string,
-  userName?: string,
-  topic?: string | null,
-  word?: string | null,
-  history?: HistoryMessage[],
-  bot?: Bot,
-  prompt?: string,
-  debugMeta?: PromptDebugMeta
+    env: Env,
+    text: string,
+    context?: string,
+    userName?: string,
+    topic?: string | null,
+    word?: string | null,
+    history?: HistoryMessage[],
+    bot?: Bot,
+    prompt?: string,
+    debugMeta?: PromptDebugMeta,
+    providers: AIProvider[] = createChatProviders(env),
 ): Promise<string> {
-  const providers: Array<{ name: string; client: OpenAI; model: string }> = [];
+    const activeProviders = providers
+        .filter((provider) => Boolean(provider.api.key))
+        .map((provider) => ({
+            provider,
+            client: new OpenAI({
+                apiKey: provider.api.key,
+                baseURL: provider.api.baseURL,
+                ...(provider.api.timeOut !== undefined
+                    ? { timeout: provider.api.timeOut }
+                    : {}),
+                ...(provider.api.maxRetries !== undefined
+                    ? { maxRetries: provider.api.maxRetries }
+                    : {}),
+            }),
+        }));
 
-  if (env.GEMINI_API_KEY) {
-    providers.push({
-      name: "gemini",
-      client: new OpenAI({
-        apiKey: env.GEMINI_API_KEY,
-        baseURL: GEMINI_BASE_URL
-      }),
-      model: GEMINI_MODEL
-    });
-  }
-
-  if (env.GROQ_API_KEY) {
-    providers.push({
-      name: "groq",
-      client: new OpenAI({
-        apiKey: env.GROQ_API_KEY,
-        baseURL: GROQ_BASE_URL
-      }),
-      model: GROQ_MODEL
-    });
-  }
-
-  if (providers.length === 0) throw new Error("Нет AI-провайдеров");
-
-  const originalSystemPrompt = prompt ?? buildMainPrompt();
-
-  const systemPrompt = userName
-    ? `${originalSystemPrompt}\n\n[Сейчас пишет: ${userName}. Отвечай именно ему/ей, учитывая историю ниже. В истории могут быть сообщения других участников — не путай их с текущим.]`
-    : originalSystemPrompt;
-
-  const parts: string[] = [];
-  if (topic) parts.push(`[Тема дня в чате: ${topic}]`);
-  if (word) parts.push(`[Слово дня: ${word}]`);
-  if (context) parts.push(`[Предыдущее сообщение]: "${context}"`);
-  parts.push(`[Сообщение]: ${text}`);
-  const userMessageContent = parts.join("\n");
-
-  const fullPromptDebug = [
-    `[SYSTEM]\n${systemPrompt}`,
-    history && history.length > 0
-      ? `[HISTORY]\n${history
-          .map((m) => `${m.role}${m.name ? ` (${m.name})` : ""}: ${m.text}`)
-          .join("\n")}`
-      : null,
-    `[USER]\n${userMessageContent}`
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-
-  if (bot) {
-    await notifyOwnerPrompt(bot, env, fullPromptDebug, debugMeta);
-  // }
-
-  for (const p of providers) {
-    try {
-      const messages: Array<{
-        role: Role;
-        content: string;
-      }> = [{ role: "system", content: systemPrompt }];
-
-      if (history && history.length > 0) {
-        for (const msg of history) {
-          messages.push({
-            role: msg.role,
-            content: msg.name ? `${msg.name}: ${msg.text}` : msg.text
-          });
-        }
-      }
-
-      messages.push({ role: "user", content: userMessageContent });
-
-      const res = await p.client.chat.completions.create({
-        model: p.model,
-        messages,
-        max_tokens: MAX_AI_TOKENS,
-        temperature: AI_TEMPERATURE
-      });
-      return res.choices[0]?.message?.content?.trim() ?? "";
-    } catch (err: any) {
-      if (AI_ERROR_RESPONSE_CODES.includes(err?.status)) {
-        console.warn(`[AI] ${p.name} недоступен (${err.status}), пробую следующего...`);
-        continue;
-      }
-
-      if (bot) {
-        await notifyOwner(bot, env, `ai:${p.name}`, String(err?.message ?? err));
-      }
-
-      throw err;
+    if (activeProviders.length === 0) {
+        throw new Error("No AI providers configured");
     }
-  }
 
-  if (bot) {
-    await notifyOwner(bot, env, "ai:all", "Все AI-провайдеры недоступны");
-  }
+    const { messages, debugText } = buildChatMessages({
+        text,
+        context,
+        userName,
+        topic,
+        word,
+        history,
+        prompt,
+    });
 
-  throw new Error("Все AI-провайдеры недоступны");
+    if (bot) {
+        await notifyOwnerPrompt(bot, env, debugText, debugMeta);
+    }
+
+    for (const { provider, client } of activeProviders) {
+        try {
+            const res = await client.chat.completions.create({
+                model: provider.model.name,
+                messages,
+                max_tokens: provider.model.maxTokens,
+                temperature: provider.model.temperature,
+            });
+            return res.choices[0]?.message?.content?.trim() ?? "";
+        } catch (err) {
+            const status = getErrorStatus(err);
+            const fallbackCodes = getFallbackCodes(provider);
+
+            if (typeof status === "number" && fallbackCodes.includes(status)) {
+                console.warn(
+                    `[AI] ${provider.name} unavailable (${status}), trying next provider`,
+                );
+                continue;
+            }
+
+            if (bot) {
+                await notifyOwner(
+                    bot,
+                    env,
+                    `ai:${provider.name}`,
+                    getErrorMessage(err),
+                );
+            }
+
+            throw err;
+        }
+    }
+
+    if (bot) {
+        await notifyOwner(
+            bot,
+            env,
+            "ai:all",
+            "All AI providers are unavailable",
+        );
+    }
+
+    throw new Error("All AI providers are unavailable");
 }

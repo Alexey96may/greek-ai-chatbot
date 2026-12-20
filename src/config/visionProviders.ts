@@ -1,59 +1,44 @@
-// src/config/visionProviders.ts
-import type { Env, VisionAIProvider } from "../types";
+import type { Env, AIProvider, ProviderConfig } from "../types";
+import { createProviders } from "../helpers/env";
+import {
+    DEFAULT_CODES,
+    VISION_DEFAULT_MAX_TOKENS,
+    DEFAULT_TIMEOUT_MS,
+} from "../constants/ai";
 
-type VisionProviderConfig = Omit<VisionAIProvider, "api"> & {
-  api: Omit<VisionAIProvider["api"], "key"> & {
-    keyEnv: keyof Env; // "ZAI_API_KEY" | "GROQ_API_KEY"
-  };
-};
-
-export const VISION_PROVIDER_CONFIGS: readonly VisionProviderConfig[] = [
-  {
-    name: "Z AI",
-    api: {
-      keyEnv: "ZAI_API_KEY" as keyof Env,
-      baseURL: "https://api.z.ai/api/paas/v4",
-      timeOut: 20000,
-      maxRetries: 0,
-      attempts: 2,
-      codes: {
-        rateLimits: [429],
-        clientQueryErrors: [400, 401, 403],
-        serverQueryErrors: [500, 502, 503, 504]
-      }
+export const VISION_PROVIDER_CONFIGS: readonly ProviderConfig[] = [
+    {
+        name: "Z AI",
+        api: {
+            keyEnv: "ZAI_API_KEY",
+            baseURL: "https://api.z.ai/api/paas/v4",
+            timeOut: DEFAULT_TIMEOUT_MS,
+            maxRetries: 0,
+            attempts: 2,
+            codes: DEFAULT_CODES,
+        },
+        model: {
+            name: "glm-4.6v-flash",
+            maxTokens: VISION_DEFAULT_MAX_TOKENS,
+        },
     },
-    model: {
-      name: "glm-4.6v-flash",
-      maxTokens: 200
-    }
-  },
-  {
-    name: "Groq AI",
-    api: {
-      keyEnv: "GROQ_API_KEY" as keyof Env,
-      baseURL: "https://api.groq.com/openai/v1",
-      timeOut: 20000,
-      maxRetries: 0,
-      attempts: 1
+    {
+        name: "Groq AI",
+        api: {
+            keyEnv: "GROQ_API_KEY",
+            baseURL: "https://api.groq.com/openai/v1",
+            timeOut: DEFAULT_TIMEOUT_MS,
+            maxRetries: 0,
+            attempts: 1,
+            codes: DEFAULT_CODES,
+        },
+        model: {
+            name: "qwen/qwen3.8-27b",
+            maxTokens: VISION_DEFAULT_MAX_TOKENS,
+        },
     },
-    model: {
-      name: "qwen/qwen3.8-27b",
-      maxTokens: 200
-    }
-  }
 ];
 
-export function createVisionProviders(env: Env): VisionAIProvider[] {
-  return VISION_PROVIDER_CONFIGS.map(({ api: { keyEnv, ...apiRest }, ...rest }) => {
-    const rawKey = env[keyEnv];
-    const key = typeof rawKey === "string" ? rawKey : "";
-
-    return {
-      ...rest,
-      api: {
-        ...apiRest,
-        key
-      }
-    };
-  });
+export function createVisionProviders(env: Env): AIProvider[] {
+    return createProviders(env, VISION_PROVIDER_CONFIGS);
 }

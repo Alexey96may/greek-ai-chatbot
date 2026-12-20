@@ -1,21 +1,18 @@
-export const GEMINI_BASE_URL =
-  "https://generativelanguage.googleapis.com/v1beta/openai/";
-export const GEMINI_MODEL = "gemini-3.5-flash-lite";
+export const DEFAULT_AI_TEMPERATURE = 0.7;
 
-export const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
-export const GROQ_MODEL = "openai/gpt-oss-20b";
+export const VISION_RETRY_DELAY_MS = 1000;
 
-export const MAX_AI_TOKENS = 500;
-export const AI_TEMPERATURE = 0.7;
-export const AI_ERROR_RESPONSE_CODES = [401, 429, 503];
+export const DEFAULT_TIMEOUT_MS = 20000;
 
-//VOICE AI
-const ELEVENLABS_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // George
-export const VOICE_AI_API_URL = `https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE_ID}?output_format=opus_48000_64`;
+export const DEFAULT_MAX_AI_TOKENS = 500;
+export const VISION_DEFAULT_MAX_TOKENS = 200;
 
-export const VOICE_AI_ID = "eleven_multilingual_v2";
-export const VOICE_AI_SETTINGS = {
-  stability: 0.5,
-  similarity_boost: 0.75,
-  speed: 0.9
+export const DEFAULT_RATE_LIMIT_CODES = [429];
+export const DEFAULT_CLIENT_ERROR_CODES = [400, 401, 403];
+export const DEFAULT_SERVER_ERROR_CODES = [500, 502, 503, 504];
+
+export const DEFAULT_CODES = {
+    rateLimits: [...DEFAULT_RATE_LIMIT_CODES],
+    clientQueryErrors: [...DEFAULT_CLIENT_ERROR_CODES],
+    serverQueryErrors: [...DEFAULT_SERVER_ERROR_CODES],
 };
