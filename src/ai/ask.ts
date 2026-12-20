@@ -1,6 +1,6 @@
 import type { Bot } from "grammy";
 import OpenAI from "openai";
-import type { Env } from "../types";
+import type { Env, Role } from "../types";
 import { buildMainPrompt } from "../prompts/index";
 import type { HistoryMessage } from "../helpers/history";
 import { notifyOwner, notifyOwnerPrompt } from "../helpers/notify";
@@ -19,8 +19,6 @@ export interface PromptDebugMeta {
   userId?: number;
   username?: string;
 }
-
-type Role = "system" | "user" | "assistant";
 
 export async function askAI(
   env: Env,
@@ -87,7 +85,7 @@ export async function askAI(
 
   if (bot) {
     await notifyOwnerPrompt(bot, env, fullPromptDebug, debugMeta);
-  }
+  // }
 
   for (const p of providers) {
     try {

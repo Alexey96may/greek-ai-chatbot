@@ -1,201 +1,134 @@
 import type { Bot } from "grammy";
 import OpenAI from "openai";
-import type { Env } from "../types";
+import type { Env, VisionAIProvider } from "../types";
 import { notifyOwner } from "../helpers/notify";
-
-const VISION_TIMEOUT = 20_000;
-
-async function tryZAI(
-    env: Env,
-    imageBase64: string,
-    mimeType: string = "image/jpeg",
-): Promise<string | null> {
-    if (!env.ZAI_API_KEY) {
-        console.log("[Vision] ZAI_API_KEY не настроен");
-        return null;
-    }
-
-    const client = new OpenAI({
-        apiKey: env.ZAI_API_KEY,
-        baseURL: "https://api.z.ai/api/paas/v4",
-        timeout: VISION_TIMEOUT,
-        maxRetries: 0,
-    });
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-            console.log(`[Vision] Z.AI attempt ${attempt + 1}...`);
-
-            const res = await client.chat.completions.create({
-                model: "glm-4.6v-flash",
-                messages: [
-                    {
-                        role: "user",
-                        content: [
-                            {
-                                type: "text",
-                                text: "Describe what is in this image in 1-2 short sentences. Be natural and friendly. Respond in English.",
-                            },
-                            {
-                                type: "image_url",
-                                image_url: {
-                                    url: `data:${mimeType};base64,${imageBase64}`,
-                                },
-                            },
-                        ],
-                    },
-                ],
-                max_tokens: 200,
-            });
-
-            const result = res.choices[0]?.message?.content?.trim();
-
-            if (result) {
-                console.log("[Vision] Z.AI ответил");
-                return result;
-            }
-
-            console.log("[Vision] Z.AI вернул пустой ответ");
-            return null;
-        } catch (err: any) {
-            const status = err?.status;
-
-            console.error(
-                `[Vision] Z.AI attempt ${attempt + 1} failed:`,
-                status,
-                err?.message ?? err,
-            );
-
-            // Лимит запросов — сразу переходим к Groq.
-            if (status === 429) {
-                console.warn("[Vision] Z.AI rate limit, переключаюсь на Groq");
-                return null;
-            }
-
-            // Ошибки запроса повторять бессмысленно.
-            if (status === 400 || status === 401 || status === 403) {
-                return null;
-            }
-
-            // Временная ошибка сервера — одна повторная попытка.
-            if (
-                (status === 500 ||
-                    status === 502 ||
-                    status === 503 ||
-                    status === 504) &&
-                attempt === 0
-            ) {
-                await new Promise((resolve) => setTimeout(resolve, 1000));
-                continue;
-            }
-
-            return null;
-        }
-    }
-
-    return null;
-}
-
-async function tryGroqVision(
-    env: Env,
-    imageBase64: string,
-    mimeType: string = "image/jpeg",
-): Promise<string | null> {
-    if (!env.GROQ_API_KEY) {
-        console.log("[Vision] GROQ_API_KEY не настроен");
-        return null;
-    }
-
-    try {
-        console.log("[Vision] Отправляю запрос в Groq...");
-
-        const client = new OpenAI({
-            apiKey: env.GROQ_API_KEY,
-            baseURL: "https://api.groq.com/openai/v1",
-            timeout: VISION_TIMEOUT,
-            maxRetries: 0,
-        });
-
-        const res = await client.chat.completions.create({
-            model: "qwen/qwen3.8-27b",
-            messages: [
-                {
-                    role: "user",
-                    content: [
-                        {
-                            type: "text",
-                            text: "Describe what is in this image in 1-2 short sentences. Be natural and friendly. Respond in English.",
-                        },
-                        {
-                            type: "image_url",
-                            image_url: {
-                                url: `data:${mimeType};base64,${imageBase64}`,
-                            },
-                        },
-                    ],
-                },
-            ],
-            max_tokens: 200,
-        });
-
-        const result = res.choices[0]?.message?.content?.trim();
-
-        if (result) {
-            console.log("[Vision] Groq ответил");
-            return result;
-        }
-
-        console.log("[Vision] Groq вернул пустой ответ");
-        return null;
-    } catch (err: any) {
-        console.error("[Vision] Groq error:", err?.status, err?.message ?? err);
-
-        return null;
-    }
-}
+import { VISION_MODEL_PROMPT } from "../prompts/vision";
+import { createVisionProviders } from "../config/visionProviders";
 
 export async function askAIWithImage(
-    env: Env,
-    imageBase64: string,
-    mimeType: string = "image/jpeg",
-    bot?: Bot,
+  env: Env,
+  imageBase64: string,
+  mimeType: string = "image/jpeg",
+  bot?: Bot
 ): Promise<string | null> {
-    if (env.ZAI_API_KEY) {
-        console.log("[Vision] Пробую Z.AI...");
+  const aiProviders = createVisionProviders(env);
 
-        const zaiResult = await tryZAI(env, imageBase64, mimeType);
+  for (const ai of aiProviders) {
+    console.log(`[Vision] Пробую ${ai.name} ...`);
 
-        if (zaiResult) {
-            return zaiResult;
-        }
+    const result = await tryVisionAI(ai, imageBase64, mimeType);
 
-        console.log("[Vision] Z.AI не сработал, переключаюсь на Groq...");
+    if (result) {
+      return result;
     }
 
-    if (env.GROQ_API_KEY) {
-        console.log("[Vision] Пробую Groq...");
+    console.log(`[Vision] ${ai.name} не сработал, переключаюсь на следующего`);
+  }
 
-        const groqResult = await tryGroqVision(env, imageBase64, mimeType);
+  console.error("[Vision] Все vision-провайдеры недоступны");
 
-        if (groqResult) {
-            return groqResult;
-        }
+  if (bot) {
+    try {
+      await notifyOwner(bot, env, "vision:all", "Все vision-провайдеры недоступны");
+    } catch (err) {
+      console.error("[Vision] Не удалось уведомить владельца:", err);
     }
+  }
 
-    console.error("[Vision] Все vision-провайдеры недоступны");
+  return null;
+}
 
-    if (bot) {
-        try {
-            await notifyOwner(
-                bot,
-                env,
-                "vision:all",
-                "Все vision-провайдеры недоступны",
-            );
-        } catch (err) {
-            console.error("[Vision] Не удалось уведомить владельца:", err);
-        }
-    }
-
+async function tryVisionAI(
+  ai: VisionAIProvider,
+  imageBase64: string,
+  mimeType: string = "image/jpeg"
+): Promise<string | null> {
+  if (!ai.api.key) {
+    console.log(`[Vision] ${ai.name} не настроен`);
     return null;
+  }
+
+  const client = new OpenAI({
+    apiKey: ai.api.key,
+    baseURL: ai.api.baseURL,
+    timeout: ai.api.timeOut ?? 20000,
+    maxRetries: ai.api.maxRetries ?? 0
+  });
+
+  for (let attempt = 0; attempt < (ai.api.attempts ?? 1); attempt++) {
+    try {
+      console.log(`[Vision] ${ai.name} attempt ${attempt + 1}...`);
+
+      const res = await client.chat.completions.create({
+        model: ai.model.name,
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: VISION_MODEL_PROMPT
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:${mimeType};base64,${imageBase64}`
+                }
+              }
+            ]
+          }
+        ],
+        max_tokens: ai.model.maxTokens ?? 200
+      });
+
+      const result = res.choices[0]?.message?.content?.trim();
+
+      if (result) {
+        console.log(`[Vision] ${ai.name} ответил`);
+        return result;
+      }
+
+      console.log(`[Vision] ${ai.name} вернул пустой ответ`);
+      return null;
+    } catch (err: any) {
+      const status = err?.status;
+
+      console.error(
+        `[Vision] ${ai.name} attempt ${attempt + 1} failed:`,
+        status,
+        err?.message ?? err
+      );
+
+      if (!ai.api.codes) continue;
+
+      // Rate Limit --> next model
+      if (ai.api.codes.rateLimits && ai.api.codes.rateLimits.includes(status)) {
+        console.warn(`[Vision] ${ai.name} rate limit.`);
+        return null;
+      }
+
+      // Client Error --> no repeting
+      if (
+        ai.api.codes.clientQueryErrors &&
+        ai.api.codes.clientQueryErrors.includes(status)
+      ) {
+        console.error(`[Vision] ${ai.name} client error!`);
+        return null;
+      }
+
+      // Server Error --> repeting
+      if (
+        ai.api.codes.serverQueryErrors &&
+        ai.api.codes.serverQueryErrors.includes(status) &&
+        attempt === 0
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, ai.api.timeOut ?? 1000));
+        continue;
+      }
+
+      return null;
+    }
+  }
+
+  return null;
 }
