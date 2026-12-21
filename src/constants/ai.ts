@@ -12,11 +12,13 @@ export const DEFAULT_CLIENT_ERROR_CODES = [400, 401, 403];
 export const DEFAULT_SERVER_ERROR_CODES = [500, 502, 503, 504];
 
 export const DEFAULT_CODES = {
-    rateLimits: [...DEFAULT_RATE_LIMIT_CODES],
-    clientQueryErrors: [...DEFAULT_CLIENT_ERROR_CODES],
-    serverQueryErrors: [...DEFAULT_SERVER_ERROR_CODES],
+  rateLimits: [...DEFAULT_RATE_LIMIT_CODES],
+  clientQueryErrors: [...DEFAULT_CLIENT_ERROR_CODES],
+  serverQueryErrors: [...DEFAULT_SERVER_ERROR_CODES]
 };
 
 export const TYPING_DELAY_MIN_MS = 500;
 export const TYPING_DELAY_MAX_MS = 3000;
 export const TYPING_DELAY_PER_CHAR_MS = 20;
+
+export const TYPING_RELOAD_INTERVAL_MS = 4000;
