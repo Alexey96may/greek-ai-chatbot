@@ -1,4 +1,4 @@
-import { TG_CHAT_URL } from "./info";
+import { TG_CHAT_URL } from "./telegram";
 
 export const USAGE_MESSAGE =
     "Как я работаю:\n\n" +
@@ -62,3 +62,5 @@ export function dailyWordMessageBuilder(
 export function dailyTopicMessageBuilder(currentTopic: string) {
     return `📌 <b>Тема дня:</b> ${currentTopic}`;
 }
+
+export const YOUTUBE_UNAVAILABLE_MESSAGE = "Не могу посмотреть это видео 😕";

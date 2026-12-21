@@ -4,6 +4,8 @@ import {
     DEFAULT_MAX_AI_TOKENS,
     DEFAULT_AI_TEMPERATURE,
     DEFAULT_CODES,
+    GEMINI_MODEL,
+    GROQ_MODEL,
 } from "../constants/ai";
 
 export const CHAT_PROVIDER_CONFIGS: readonly ProviderConfig[] = [
@@ -15,7 +17,7 @@ export const CHAT_PROVIDER_CONFIGS: readonly ProviderConfig[] = [
             codes: DEFAULT_CODES,
         },
         model: {
-            name: "gemini-3.5-flash-lite",
+            name: GEMINI_MODEL,
             maxTokens: DEFAULT_MAX_AI_TOKENS,
             temperature: DEFAULT_AI_TEMPERATURE,
         },
@@ -28,7 +30,7 @@ export const CHAT_PROVIDER_CONFIGS: readonly ProviderConfig[] = [
             codes: DEFAULT_CODES,
         },
         model: {
-            name: "openai/gpt-oss-20b",
+            name: GROQ_MODEL,
             maxTokens: DEFAULT_MAX_AI_TOKENS,
             temperature: DEFAULT_AI_TEMPERATURE,
         },

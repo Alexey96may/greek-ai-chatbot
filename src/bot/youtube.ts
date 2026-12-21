@@ -2,10 +2,11 @@ import type { Bot } from "grammy";
 import type { Env } from "../types";
 import { getHistory, appendHistory } from "../helpers/history";
 import { notifyOwner } from "../helpers/notify";
-import { buildYoutubePrompt } from "../prompts/youtube";
-import { markdownToTelegramHtml } from "../helpers/format";
-
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
+import { buildYoutubePrompt, buildYouTubeUserPrompt } from "../prompts/youtube";
+import { markdownToTelegramHtml, splitMessage } from "../helpers/format";
+import { isAddressedToBot } from "../helpers/context";
+import { GEMINI_MODEL } from "../constants/ai";
+import { YOUTUBE_UNAVAILABLE_MESSAGE } from "../constants/messages";
 
 function extractYouTubeUrl(text: string): string | null {
     const urls = text.match(/https?:\/\/[^\s<>]+/gi) ?? [];
@@ -73,17 +74,7 @@ async function analyzeYouTube(
         throw new Error("GEMINI_API_KEY не настроен");
     }
 
-    const userPrompt = instruction
-        ? `ИНСТРУКЦИЯ ПОЛЬЗОВАТЕЛЯ:\n${instruction}`
-        : `Пользователь отправил только ссылку без инструкции.
-
-Сделай краткий, но содержательный пересказ видео.
-Определи основной язык речи и используй его,
-если это русский или греческий.`;
-
-    const historyContext = history
-        .map((msg) => `${msg.name ?? msg.role}: ${msg.text}`)
-        .join("\n");
+    const promptText = buildYouTubeUserPrompt(instruction, history);
 
     const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
@@ -108,14 +99,7 @@ async function analyzeYouTube(
                                 },
                             },
                             {
-                                text: `
-ИСТОРИЯ ПЕРЕПИСКИ:
-${historyContext || "История пока отсутствует."}
-
-${userPrompt}
-
-Выполни задачу непосредственно по содержанию видео.
-`,
+                                text: promptText,
                             },
                         ],
                     },
@@ -163,32 +147,6 @@ ${userPrompt}
     return result;
 }
 
-function splitMessage(text: string, maxLength = 3900): string[] {
-    const chunks: string[] = [];
-    let remaining = text;
-
-    while (remaining.length > maxLength) {
-        let splitAt = remaining.lastIndexOf("\n", maxLength);
-
-        if (splitAt < maxLength * 0.5) {
-            splitAt = remaining.lastIndexOf(" ", maxLength);
-        }
-
-        if (splitAt < maxLength * 0.5) {
-            splitAt = maxLength;
-        }
-
-        chunks.push(remaining.slice(0, splitAt).trim());
-        remaining = remaining.slice(splitAt).trim();
-    }
-
-    if (remaining) {
-        chunks.push(remaining);
-    }
-
-    return chunks;
-}
-
 export function setupYouTubeHandler(bot: Bot, env: Env): void {
     bot.on("message:text", async (ctx, next) => {
         const message = ctx.message;
@@ -230,7 +188,12 @@ export function setupYouTubeHandler(bot: Bot, env: Env): void {
             const result = await analyzeYouTube(env, url, instruction, history);
 
             appendHistory(chatId, "user", text, userName);
-            appendHistory(chatId, "assistant", result, `→ ${userName}`);
+            appendHistory(
+                chatId,
+                "assistant",
+                result,
+                userName ? `→ ${userName}` : undefined,
+            );
 
             const chunks = splitMessage(result);
 
@@ -261,11 +224,13 @@ export function setupYouTubeHandler(bot: Bot, env: Env): void {
                 );
             }
 
-            await ctx.reply("Не могу посмотреть это видео 😕", {
-                reply_parameters: {
-                    message_id: messageId,
-                },
-            });
+            if (isAddressedToBot(ctx, bot.botInfo.id, bot.botInfo.username)) {
+                await ctx.reply(YOUTUBE_UNAVAILABLE_MESSAGE, {
+                    reply_parameters: {
+                        message_id: messageId,
+                    },
+                });
+            }
         }
     });
 }

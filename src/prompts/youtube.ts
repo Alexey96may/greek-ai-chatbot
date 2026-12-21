@@ -8,6 +8,7 @@ import { VIDEO_PRETEXT_PROMPT } from "./parts/pretexts";
 import { VIDEO_HISTORY_PROMPT } from "./parts/history";
 import { VIDEO_STYLE_PROMPT } from "./parts/styles";
 import { VIDEO_RESPONSE_PROMPT } from "./parts/responses";
+import type { HistoryMessage } from "../helpers/history";
 
 export function buildYoutubePrompt(): string {
     return (
@@ -22,4 +23,35 @@ export function buildYoutubePrompt(): string {
         VIDEO_STYLE_PROMPT +
         VIDEO_RESPONSE_PROMPT
     );
+}
+
+export function buildYouTubeUserPrompt(
+    instruction: string,
+    history: readonly HistoryMessage[],
+): string {
+    const taskPrompt = instruction
+        ? `ИНСТРУКЦИЯ ПОЛЬЗОВАТЕЛЯ:\n${instruction}`
+        : [
+              "Пользователь отправил только ссылку без инструкции.",
+              "",
+              "Сделай краткий, но содержательный пересказ видео.",
+              "Определи основной язык речи и используй его,",
+              "если это русский или греческий.",
+          ].join("\n");
+
+    const historyContext =
+        history.length > 0
+            ? history
+                  .map((msg) => `${msg.name ?? msg.role}: ${msg.text}`)
+                  .join("\n")
+            : "История пока отсутствует.";
+
+    return [
+        "ИСТОРИЯ ПЕРЕПИСКИ:",
+        historyContext,
+        "",
+        taskPrompt,
+        "",
+        "Выполни задачу непосредственно по содержанию видео.",
+    ].join("\n");
 }

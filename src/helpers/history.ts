@@ -1,5 +1,7 @@
+import { Role } from "../types";
+
 export type HistoryMessage = {
-    role: "user" | "assistant";
+    role: Role;
     name?: string;
     text: string;
 };
@@ -13,7 +15,7 @@ export function getHistory(chatId: number): HistoryMessage[] {
 
 export function appendHistory(
     chatId: number,
-    role: "user" | "assistant",
+    role: Role,
     text: string,
     name?: string,
 ): void {

@@ -20,3 +20,32 @@ export function isOwnerPrivate(ctx: Context, env: Env): boolean {
 export function isAllowedContext(ctx: Context, env: Env): boolean {
     return isAllowedChat(ctx, env) || isOwnerPrivate(ctx, env);
 }
+
+export function isAddressedToBot(
+    ctx: Context,
+    botId?: number,
+    botUsername?: string,
+): boolean {
+    if (ctx.chat?.type === "private") {
+        return true;
+    }
+
+    const message = ctx.message;
+    if (!message) {
+        return false;
+    }
+
+    const isReplyToBot =
+        botId !== undefined && message.reply_to_message?.from?.id === botId;
+
+    const normalizedUsername = botUsername
+        ?.trim()
+        .replace(/^@/, "")
+        .toLowerCase();
+    const text = message.text ?? "";
+    const isMentioned = normalizedUsername
+        ? text.toLowerCase().includes(`@${normalizedUsername}`)
+        : false;
+
+    return isReplyToBot || isMentioned;
+}

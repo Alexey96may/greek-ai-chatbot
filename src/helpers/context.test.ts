@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { Context } from "grammy";
 import type { Env } from "../types";
-import { isAllowedChat, isAllowedContext, isOwnerPrivate } from "./context";
+import {
+    isAddressedToBot,
+    isAllowedChat,
+    isAllowedContext,
+    isOwnerPrivate,
+} from "./context";
 
-// Минимальный фейковый Context — только то, что читают функции.
-function ctx(chat: { id: number; type: string } | undefined): Context {
-    return { chat } as unknown as Context;
+function ctx(
+    chat: { id: number; type: string } | undefined,
+    message?: {
+        text?: string;
+        reply_to_message?: { from?: { id: number } };
+    },
+): Context {
+    return { chat, message } as unknown as Context;
 }
 
 function env(overrides: Partial<Env> = {}): Env {
@@ -115,5 +125,68 @@ describe("isAllowedContext", () => {
 
     it("returns false when ctx.chat is undefined", () => {
         expect(isAllowedContext(ctx(undefined), env())).toBe(false);
+    });
+});
+
+describe("isAddressedToBot", () => {
+    it("returns true for private chat", () => {
+        expect(
+            isAddressedToBot(
+                ctx({ id: 1, type: "private" }, { text: "hi" }),
+                1,
+                "my_bot",
+            ),
+        ).toBe(true);
+    });
+
+    it("returns true when replying to the bot in a group", () => {
+        expect(
+            isAddressedToBot(
+                ctx(
+                    { id: 1, type: "group" },
+                    {
+                        text: "summarize this",
+                        reply_to_message: { from: { id: 42 } },
+                    },
+                ),
+                42,
+                "my_bot",
+            ),
+        ).toBe(true);
+    });
+
+    it("returns true when mentioning @username case-insensitively", () => {
+        expect(
+            isAddressedToBot(
+                ctx(
+                    { id: 1, type: "supergroup" },
+                    { text: "hey @My_Bot check this" },
+                ),
+                42,
+                "my_bot",
+            ),
+        ).toBe(true);
+    });
+
+    it("returns false for unrelated group messages", () => {
+        expect(
+            isAddressedToBot(
+                ctx(
+                    { id: 1, type: "supergroup" },
+                    {
+                        text: "https://youtu.be/dQw4w9WgXcQ",
+                        reply_to_message: { from: { id: 999 } },
+                    },
+                ),
+                42,
+                "my_bot",
+            ),
+        ).toBe(false);
+    });
+
+    it("returns false when message is undefined in a group", () => {
+        expect(
+            isAddressedToBot(ctx({ id: 1, type: "group" }), 42, "my_bot"),
+        ).toBe(false);
     });
 });

@@ -17,3 +17,7 @@ export function buildStickerPrompt(): string {
         STICKER_RESPONSE_PROMPT
     );
 }
+
+export function buildStickerTextPrompt(emoji: string): string {
+    return `[Пользователь отправил стикер с эмодзи: ${emoji}]`;
+}

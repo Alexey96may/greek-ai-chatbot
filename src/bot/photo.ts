@@ -3,6 +3,7 @@ import type { Env } from "../types";
 import { isAllowedContext } from "../helpers/context";
 import { notifyOwner } from "../helpers/notify";
 import { getHistory, appendHistory } from "../helpers/history";
+import { TYPING_RELOAD_INTERVAL_MS } from "../constants/ai";
 import { isReadableName } from "../helpers/names";
 import { markdownToTelegramHtml } from "../helpers/format";
 import { arrayBufferToBase64 } from "../helpers/base64";
@@ -34,7 +35,7 @@ export function setupPhoto(bot: Bot, env: Env) {
                 void ctx.api.sendChatAction(chatId, "typing").catch((err) => {
                     console.error(`[${chatId}] typing action error:`, err);
                 });
-            }, 4000);
+            }, TYPING_RELOAD_INTERVAL_MS);
 
             const photos = ctx.message.photo;
             const bestPhoto = photos[photos.length - 1];

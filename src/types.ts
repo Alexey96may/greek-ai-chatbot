@@ -10,6 +10,7 @@ export interface Env {
 }
 
 export type Role = "system" | "user" | "assistant";
+export type TelegramAction = "typing" | "record_voice";
 
 export interface AIProvider {
     name: string;

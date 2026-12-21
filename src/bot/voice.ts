@@ -1,12 +1,15 @@
 import type { Bot } from "grammy";
 import { InputFile } from "grammy";
-import type { Env } from "../types";
+import type { Env, TelegramAction } from "../types";
 import { isAllowedContext } from "../helpers/context";
 import { notifyOwner } from "../helpers/notify";
 import { getHistory, appendHistory } from "../helpers/history";
 import { isReadableName } from "../helpers/names";
+import { TYPING_RELOAD_INTERVAL_MS } from "../constants/ai";
+import { calcTypingDelayMs } from "../helpers/delay";
+import { TG_FILE_BASE_URL } from "../constants/telegram";
 import { askAI } from "../ai/ask";
-import { markdownToTelegramHtml } from "../helpers/format";
+import { markdownToTelegramHtml, formatVoiceCaption } from "../helpers/format";
 import { textToSpeech } from "../ai/tts";
 import { loadState } from "../state";
 
@@ -26,7 +29,7 @@ export function setupVoice(bot: Bot, env: Env) {
         const messageId = ctx.message.message_id;
 
         let typingInterval: ReturnType<typeof setInterval> | undefined;
-        let currentAction: "typing" | "record_voice" = "record_voice";
+        let currentAction: TelegramAction = "record_voice";
 
         const sendAction = async () => {
             await ctx.api.sendChatAction(chatId, currentAction);
@@ -37,10 +40,10 @@ export function setupVoice(bot: Bot, env: Env) {
                 void sendAction().catch((err) => {
                     console.error(`[${chatId}] chat action error:`, err);
                 });
-            }, 4000);
+            }, TYPING_RELOAD_INTERVAL_MS);
         };
 
-        const setAction = async (action: "typing" | "record_voice") => {
+        const setAction = async (action: TelegramAction) => {
             currentAction = action;
             await sendAction();
         };
@@ -55,7 +58,7 @@ export function setupVoice(bot: Bot, env: Env) {
                 throw new Error("Не удалось получить путь к файлу");
             }
 
-            const fileUrl = `https://api.telegram.org/file/bot${env.BOT_TOKEN}/${file.file_path}`;
+            const fileUrl = `${TG_FILE_BASE_URL}/bot${env.BOT_TOKEN}/${file.file_path}`;
             const audioResponse = await fetch(fileUrl);
 
             if (!audioResponse.ok) {
@@ -132,7 +135,7 @@ export function setupVoice(bot: Bot, env: Env) {
                 chatId,
                 "assistant",
                 answer,
-                `→ ${userName ?? "пользователю"}`,
+                userName ? `→ ${userName}` : undefined,
             );
 
             // Генерация голосового ответа.
@@ -142,15 +145,10 @@ export function setupVoice(bot: Bot, env: Env) {
 
             if (audioBytes) {
                 try {
-                    const caption =
-                        answer.length > 1000
-                            ? answer.slice(0, 997) + "..."
-                            : answer;
-
                     await ctx.replyWithVoice(
                         new InputFile(audioBytes, "reply.ogg"),
                         {
-                            caption: markdownToTelegramHtml(caption),
+                            caption: formatVoiceCaption(answer),
                             parse_mode: "HTML",
                             reply_parameters: { message_id: messageId },
                         },
@@ -168,9 +166,7 @@ export function setupVoice(bot: Bot, env: Env) {
 
             // Если голос не получился — печатает и отправляет текст.
             await setAction("typing");
-
-            const delay = Math.min(3000, Math.max(500, answer.length * 20));
-
+            const delay = calcTypingDelayMs(answer.length);
             await new Promise((resolve) => setTimeout(resolve, delay));
 
             await ctx.reply(markdownToTelegramHtml(answer), {
