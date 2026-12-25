@@ -20,7 +20,7 @@
     "dependencies": {
         "dotenv": "^18.0.10",
         "grammy": "^1.46.0",
-        "openai": "^7.74.0"
+        "openai": "^7.80.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
